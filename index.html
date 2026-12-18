@@ -610,38 +610,139 @@ function fromOFF(prod) {
 }
 const prodName = prod => { const b = String(prod.brands||'').split(',')[0].trim(), n = String(prod.product_name||'').trim() || 'Unnamed product'; return b && !n.toLowerCase().includes(b.toLowerCase()) ? `${n} (${b})` : n; };
 const okProd = prod => prod && prod.nutriments && (num(prod.nutriments['energy-kcal_100g']) != null || num(prod.nutriments['energy_100g']) != null || num(prod.nutriments['proteins_100g']) != null);
-const FIELDS = 'code,product_name,brands,image_front_small_url,serving_size,serving_quantity,nutriments,countries_tags';
+const FIELDS = 'code,product_name,brands,image_front_small_url,serving_size,serving_quantity,nutriments,countries_tags,stores_tags';
 const resNote = t => { $('results').innerHTML = `<div class="note">${t}</div>`; };
 let found = [];
 const timedFetch = (url, ms = 15000) => { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); return fetch(url, {signal: c.signal}).finally(() => clearTimeout(t)); };
+const FOOD_WORDS = "chicken breast thigh wings drumstick mince beef steak pork bacon ham sausage sausages turkey lamb duck salmon tuna cod haddock mackerel prawns prawn shrimp fish fingers egg eggs omelette milk semi skimmed whole oat almond soya soy coconut cream cheese cheddar mozzarella feta halloumi parmesan cottage yogurt yoghurt greek skyr quark butter margarine spread bread white wholemeal brown seeded sourdough bagel bagels wrap wraps tortilla pitta naan crumpet crumpets muffin muffins croissant brioche roll rolls baguette toast cereal cereals oats porridge granola muesli cornflakes flakes bran wheat biscuits biscuit weetabix shreddies cheerios krispies crunchy nut special rice puffs bites shredded pasta spaghetti penne fusilli macaroni lasagne noodles basmati jasmine risotto couscous quinoa potato potatoes chips fries wedges mash jacket sweet apple apples banana bananas orange oranges grapes strawberries blueberries raspberries berries pear peach mango pineapple melon watermelon kiwi lemon lime cherries plums dates raisins broccoli carrot carrots peas sweetcorn spinach lettuce tomato tomatoes cucumber pepper peppers onion onions mushroom mushrooms courgette avocado beans baked kidney chickpeas lentils salad chocolate dark bar bars protein shake powder whey crisps popcorn nuts peanuts almonds cashews walnuts peanut jam honey nutella sugar syrup pizza burger burgers sandwich sandwiches soup curry tikka masala korma chilli bolognese stir fry kebab fried nuggets goujons pie pasty quiche coffee latte cappuccino americano tea juice smoothie cola coke zero diet pepsi lemonade water squash energy drink lucozade monster redbull beer wine cider ketchup mayonnaise mayo mustard sauce gravy pesto hummus houmous salsa dressing vinegar oil olive vegetable sunflower ice lolly cake cookies cookie doughnut donut brownie flapjack pancake pancakes waffle waffles custard pudding jelly trifle scone scones ready meal frozen fresh organic free range low fat light lite reduced no added high plain natural vanilla strawberry original classic salted unsalted smoked digestive digestives hobnobs bourbon creams rich jaffa cakes kitkat mars snickers twix galaxy dairy buttons maltesers haribo hash browns black gammon roast dinner yorkshire stuffing".split(" ");
+// Shop names -> Open Food Facts store tag, plus each shop's own-label brands (used for ranking).
+const STORES = {
+  aldi: {tag:'aldi', brands:['aldi','harvest morn','specially selected','everyday essentials','brooklea','cowbelle','snackrite','dairyfine','the deli','ashfield farm','village bakery','mamia','natures pick','bramwells','four seasons','crestwood','moser roth','holly lane','corale','alpine fruit','be light','emporium','oaklands','power up','sweet harvest','westcliff','harvest basket','jacob\'s']},
+  lidl: {tag:'lidl', brands:['lidl','crownfield','milbona','pilos','deluxe','chef select','alesto','sondey','freshona','fin carre','w5','baresa','italiamo','vitasia','kania','solevita','combino']},
+  tesco: {tag:'tesco', brands:['tesco','tesco finest','stockwell','hearty food co','eastman','grower\'s harvest','creamfields','ms molly\'s','h.w. nevill\'s','tesco everyday value']},
+  sainsburys: {tag:'sainsbury-s', brands:['sainsbury\'s','by sainsbury\'s','taste the difference','stamford street']},
+  asda: {tag:'asda', brands:['asda','asda extra special','just essentials','smart price']},
+  morrisons: {tag:'morrisons', brands:['morrisons','the best','savers']},
+  waitrose: {tag:'waitrose', brands:['waitrose','essential waitrose','no.1','duchy organic']},
+  coop: {tag:'co-op', brands:['co-op','coop','irresistible']},
+  ms: {tag:'marks-spencer', brands:['m&s','marks & spencer','marks and spencer','percy pig']},
+  iceland: {tag:'iceland', brands:['iceland']}
+};
+const STORE_ALIAS = {aldi:'aldi', aldis:'aldi', lidl:'lidl', lidls:'lidl', tesco:'tesco', tescos:'tesco', sainsburys:'sainsburys', sainsbury:'sainsburys', sainsbo:'sainsburys', asda:'asda', morrisons:'morrisons', morrison:'morrisons', waitrose:'waitrose', coop:'coop', 'co-op':'coop', ms:'ms', 'm&s':'ms', marks:'ms', iceland:'iceland'};
+// Slang, short forms and common alternative spellings.
+const SYN = {bisks:'biscuits', bisk:'biscuits', bix:'biscuits', biccies:'biscuits', bickies:'biscuits', weetabix:'weetabix', wheatabix:'weetabix', weetbix:'weetabix', yoghurt:'yogurt', yogourt:'yogurt', choc:'chocolate', choccy:'chocolate', brekkie:'breakfast', oj:'orange juice', pb:'peanut butter', spag:'spaghetti', bol:'bolognese', bolog:'bolognese', sarnie:'sandwich', butty:'sandwich', chippy:'chips', mayo:'mayonnaise', houmous:'hummus', humous:'hummus', hummous:'hummus', donut:'doughnut', donuts:'doughnuts', ketchup:'ketchup', redbull:'red bull', cocacola:'coca cola', 'coke':'coca cola', lucozade:'lucozade', protien:'protein', protine:'protein', chiken:'chicken', chicen:'chicken', brocoli:'broccoli', brocolli:'broccoli', bananna:'banana', banan:'banana', tomatos:'tomatoes', potatos:'potatoes', spagetti:'spaghetti', lasagna:'lasagne', yougurt:'yogurt', yogurht:'yogurt', cerial:'cereal', cereals:'cereal', serial:'cereal', porrige:'porridge', porage:'porridge', sandwhich:'sandwich', omlette:'omelette', omelet:'omelette', avacado:'avocado', advocado:'avocado', crumpits:'crumpets', crumpit:'crumpet', granloa:'granola', musli:'muesli', museli:'muesli'};
+const VOCAB_KEY = 'macros-vocab';
+let vocab = null;
+const getVocab = () => {
+  if (vocab) return vocab;
+  vocab = new Set(FOOD_WORDS);
+  try { (JSON.parse(localStorage.getItem(VOCAB_KEY) || '[]')).forEach(w => vocab.add(w)); } catch(e) {}
+  for (const x of state.log) tokens(x.name).forEach(w => vocab.add(w));
+  return vocab;
+};
+const learnWords = list => {
+  const v = getVocab(), add = [];
+  for (const x of list) for (const w of tokens((x.product_name||'') + ' ' + (x.brands||''))) if (w.length > 3 && !v.has(w)) { v.add(w); add.push(w); }
+  if (add.length) try { const old = JSON.parse(localStorage.getItem(VOCAB_KEY) || '[]'); localStorage.setItem(VOCAB_KEY, JSON.stringify(old.concat(add).slice(-4000))); } catch(e) {}
+};
+function tokens(t) { return String(t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’']/g,'').split(/[^a-z0-9&-]+/).filter(Boolean); }
+function dist(a, b, max) { // Damerau-Levenshtein (optimal string alignment), stops early past max
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev2 = null, prev = Array.from({length: b.length+1}, (_,j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i]; let rowMin = i;
+    for (let j = 1; j <= b.length; j++) {
+      let v = Math.min(prev[j] + 1, cur[j-1] + 1, prev[j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+      if (prev2 && i > 1 && j > 1 && a[i-1] === b[j-2] && a[i-2] === b[j-1]) v = Math.min(v, prev2[j-2] + 1);
+      cur.push(v); if (v < rowMin) rowMin = v;
+    }
+    if (rowMin > max) return max + 1;
+    prev2 = prev; prev = cur;
+  }
+  return prev[b.length];
+}
+const maxEdits = w => w.length <= 4 ? 1 : w.length <= 7 ? 2 : 3;
+function nearest(w) {
+  let best = null, bd = maxEdits(w) + 1;
+  for (const v of getVocab()) { if (v[0] !== w[0] && bd <= 1) continue; const d = dist(w, v, bd - 1); if (d < bd) { bd = d; best = v; if (d === 1) { /* keep looking for an exact-length match */ } } }
+  return best;
+}
+function fixWord(w) {
+  const V = getVocab();
+  if (SYN[w]) return SYN[w];
+  if (V.has(w) || w.length < 3 || /\d/.test(w)) return w;
+  // joined-up words, e.g. "wheatbisks" -> "wheat biscuits"
+  for (let i = 3; i <= w.length - 3; i++) {
+    const L = w.slice(0, i), R = w.slice(i);
+    const l = SYN[L] || (V.has(L) ? L : null), r = SYN[R] || (V.has(R) ? R : null);
+    if (l && r) return l + ' ' + r;
+  }
+  for (let i = 3; i <= w.length - 3; i++) {
+    const L = w.slice(0, i), R = w.slice(i);
+    if (V.has(L) && R.length >= 4) { const r = nearest(R); if (r) return L + ' ' + r; }
+  }
+  return nearest(w) || w;
+}
+function understand(q) {
+  const raw = tokens(q); let store = null; const words = [];
+  for (const w of raw) { if (STORE_ALIAS[w]) store = STORE_ALIAS[w]; else if (!['from','at','the','a','of','with','and','in'].includes(w)) words.push(w); }
+  const fixed = words.map(fixWord).join(' ').trim();
+  return {store, words: words.join(' '), fixed};
+}
+function matchScore(x, qWords, store) {
+  const name = tokens(x.product_name), brand = tokens(x.brands), all = name.concat(brand);
+  let s = 0;
+  for (const q of qWords) {
+    let best = 0;
+    for (const t of all) { if (t === q) { best = 3; break; } if (t.startsWith(q) || q.startsWith(t) && t.length > 3) best = Math.max(best, 2); else if (dist(q, t, 2) <= Math.min(2, maxEdits(q))) best = Math.max(best, 1.5); }
+    s += best;
+  }
+  if (store) {
+    const st = String(x.stores_tags || x.stores || '').toLowerCase(), br = String(x.brands||'').toLowerCase();
+    if (st.includes(STORES[store].tag) || STORES[store].brands.some(b => br.includes(b))) s += 4;
+  }
+  if (/united-kingdom/.test(String(x.countries_tags||''))) s += 1;
+  return s;
+}
 let searching = false;
+async function offSearch(terms, store) {
+  const enc = encodeURIComponent(terms);
+  let url = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${enc}&search_simple=1&action=process&json=1&page_size=40&sort_by=unique_scans_n&fields=${FIELDS}`;
+  if (store) url += `&tagtype_0=stores&tag_contains_0=contains&tag_0=${encodeURIComponent(STORES[store].tag)}`;
+  const r = await timedFetch(url); if (!r.ok) throw new Error('HTTP ' + r.status);
+  return ((await r.json()).products || []).filter(okProd);
+}
+async function salSearch(terms) {
+  const fuzzy = tokens(terms).map(w => w.length > 4 ? w + '~1' : w).join(' ');
+  const r = await timedFetch(`https://search.openfoodfacts.org/search?q=${encodeURIComponent(fuzzy)}&page_size=40&fields=${FIELDS}`);
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  const j = await r.json(); return (j.hits || j.products || []).filter(okProd);
+}
 async function search(q) {
   q = q.trim(); if (!q || searching) return;
   if (q.length < 2) return resNote('Type at least 2 letters.');
   searching = true; $('srchGo').disabled = true;
-  resNote('<span class="spin"></span>Searching…');
-  const enc = encodeURIComponent(q);
-  const sources = [
-    `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${enc}&search_simple=1&action=process&json=1&page_size=30&sort_by=unique_scans_n&fields=${FIELDS}`,
-    `https://search.openfoodfacts.org/search?q=${enc}&page_size=30&fields=${FIELDS}`
-  ];
-  let list = null, lastErr = '';
-  for (const url of sources) {
-    try {
-      const r = await timedFetch(url);
-      if (!r.ok) { lastErr = 'HTTP ' + r.status; continue; }
-      const j = await r.json();
-      list = (j.products || j.hits || []).filter(okProd);
-      if (list.length) break;
-    } catch(e) { lastErr = e.name === 'AbortError' ? 'timed out' : (e.message || 'network error'); }
-  }
+  const u = understand(q), terms = u.fixed || u.words;
+  const label = `${terms ? `“${esc(terms)}”` : 'products'}${u.store ? ' at ' + esc(u.store === 'ms' ? 'M&S' : u.store[0].toUpperCase() + u.store.slice(1)) : ''}`;
+  resNote(`<span class="spin"></span>Searching for ${label}…`);
+  const seen = new Map(); let lastErr = '', calls = 0;
+  const add = list => { for (const x of list) if (!seen.has(x.code)) seen.set(x.code, x); };
+  const attempt = async fn => { if (calls >= 3) return; calls++; try { add(await fn()); } catch(e) { lastErr = e.name === 'AbortError' ? 'timed out' : (e.message || 'network error'); } };
+  if (terms || u.store) await attempt(() => offSearch(terms, u.store));
+  if (seen.size < 5 && u.store && terms) await attempt(() => offSearch(terms, null));
+  if (seen.size < 5 && terms && u.fixed !== u.words && u.words) await attempt(() => offSearch(u.words, u.store));
+  if (seen.size < 3 && terms) await attempt(() => salSearch(terms));
   searching = false; $('srchGo').disabled = false;
-  if (list === null) return resNote(navigator.onLine === false ? 'You are offline. Type the numbers in below, or try again with a connection.' : `The food database did not answer (${esc(lastErr)}). It allows about 10 searches a minute, so wait a moment and try again.`);
-  // UK products first
-  list.sort((x,y) => (/united-kingdom/.test(y.countries_tags||'') ? 1 : 0) - (/united-kingdom/.test(x.countries_tags||'') ? 1 : 0));
-  found = list.slice(0,20);
-  if (!found.length) return resNote('No matches. Try fewer or different words, or type the numbers in below.');
-  $('results').innerHTML = found.map((x,i) => { const b = fromOFF(x);
+  if (!seen.size && lastErr) return resNote(navigator.onLine === false ? 'You are offline. Type the numbers in below, or try again with a connection.' : `The food database did not answer (${esc(lastErr)}). It allows about 10 searches a minute, so wait a moment and try again.`);
+  const qWords = tokens(terms);
+  const list = [...seen.values()];
+  learnWords(list);
+  list.forEach((x,i) => { x._s = matchScore(x, qWords, u.store) - i*0.01; });
+  list.sort((a,b) => b._s - a._s);
+  found = list.slice(0, 25);
+  if (!found.length) return resNote(`No matches for ${label}. Try other words, or type the numbers in below.`);
+  const fixedNote = u.fixed && u.fixed !== u.words ? `<div class="note">Showing results for ${label}</div>` : '';
+  $('results').innerHTML = fixedNote + found.map((x,i) => { const b = fromOFF(x);
     return `<button type="button" data-pick="${i}">${x.image_front_small_url ? `<img src="${esc(x.image_front_small_url)}" alt="" loading="lazy">` : '<span class="ph"></span>'}
     <span class="t"><b>${esc(prodName(x))}</b><span>per 100 g · ${Math.round(b.p)}P ${Math.round(b.c)}C ${Math.round(b.f)}F</span></span><span class="k">${fmt(b.cal)}<small>cal</small></span></button>`; }).join('');
 }
