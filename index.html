@@ -195,7 +195,10 @@ input{font:inherit}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
 .grid3 .in{padding:0 8px;text-align:center;height:44px}
 .grid3 .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.srch{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:8px;margin-bottom:10px}
+.srch{display:grid;grid-template-columns:minmax(0,1fr) 48px 48px;gap:8px;margin-bottom:10px}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--track);border-top-color:var(--blue2);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.scanb:disabled{opacity:.5}
 .srch .in{padding-left:40px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%239096A3' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 13px center}
 .scanb{height:48px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff}
 .res{display:grid;gap:0;margin:0 0 12px;border-radius:16px;background:var(--card);border:1px solid var(--line);overflow:hidden}
@@ -322,7 +325,7 @@ input{font:inherit}
   <div class="grab"></div>
   <div class="ptop"><h3 id="fTitle">Add food</h3><button type="button" class="icon-btn" id="fClose" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div id="findWrap">
-   <div class="srch" id="srchForm" role="search"><input class="in" id="q" type="search" placeholder="Search foods, e.g. Greek yogurt" enterkeyhint="search" aria-label="Search foods"><button type="button" class="scanb" id="scanBtn" aria-label="Scan a barcode"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10.5 8v8M14 8v8M17 8v8"/></svg></button></div>
+   <div class="srch" id="srchForm" role="search"><input class="in" id="q" type="search" autocomplete="off" autocorrect="off" placeholder="Search foods, e.g. Greek yogurt" enterkeyhint="search" aria-label="Search foods"><button type="button" class="scanb" id="srchGo" aria-label="Search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button><button type="button" class="scanb" id="scanBtn" aria-label="Scan a barcode"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10.5 8v8M14 8v8M17 8v8"/></svg></button></div>
    <div class="res" id="results"></div>
   </div>
   <div id="recentWrap"><span class="lbl">Recent</span><div class="chips" id="recent"></div></div>
@@ -607,27 +610,40 @@ function fromOFF(prod) {
 }
 const prodName = prod => { const b = String(prod.brands||'').split(',')[0].trim(), n = String(prod.product_name||'').trim() || 'Unnamed product'; return b && !n.toLowerCase().includes(b.toLowerCase()) ? `${n} (${b})` : n; };
 const okProd = prod => prod && prod.nutriments && (num(prod.nutriments['energy-kcal_100g']) != null || num(prod.nutriments['energy_100g']) != null || num(prod.nutriments['proteins_100g']) != null);
-const FIELDS = 'code,product_name,brands,image_front_small_url,serving_size,serving_quantity,nutriments';
+const FIELDS = 'code,product_name,brands,image_front_small_url,serving_size,serving_quantity,nutriments,countries_tags';
 const resNote = t => { $('results').innerHTML = `<div class="note">${t}</div>`; };
 let found = [];
+const timedFetch = (url, ms = 15000) => { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); return fetch(url, {signal: c.signal}).finally(() => clearTimeout(t)); };
+let searching = false;
 async function search(q) {
-  q = q.trim(); if (!q) return;
-  resNote('Searching…');
-  const url = host => `https://${host}.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=24&sort_by=unique_scans_n&fields=${FIELDS}`;
-  try {
-    let list = [];
-    for (const host of ['uk','world']) {
-      const r = await fetch(url(host)); if (!r.ok) throw new Error(r.status);
-      const j = await r.json(); const seen = new Set(list.map(x => x.code));
-      list = list.concat((j.products||[]).filter(x => okProd(x) && !seen.has(x.code)));
-      if (list.length >= 8) break;
-    }
-    found = list.slice(0,20);
-    if (!found.length) return resNote('No matches. Try fewer words, or type the numbers in below.');
-    $('results').innerHTML = found.map((x,i) => { const b = fromOFF(x);
-      return `<button type="button" data-pick="${i}">${x.image_front_small_url ? `<img src="${esc(x.image_front_small_url)}" alt="" loading="lazy">` : '<span class="ph"></span>'}
-      <span class="t"><b>${esc(prodName(x))}</b><span>per 100 g · ${Math.round(b.p)}P ${Math.round(b.c)}C ${Math.round(b.f)}F</span></span><span class="k">${fmt(b.cal)}<small>cal</small></span></button>`; }).join('');
-  } catch(e) { resNote(navigator.onLine === false ? 'You are offline. Type the numbers in below, or try again with a connection.' : 'The food database did not answer (it limits searches to about 10 a minute). Wait a moment and try again.'); }
+  q = q.trim(); if (!q || searching) return;
+  if (q.length < 2) return resNote('Type at least 2 letters.');
+  searching = true; $('srchGo').disabled = true;
+  resNote('<span class="spin"></span>Searching…');
+  const enc = encodeURIComponent(q);
+  const sources = [
+    `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${enc}&search_simple=1&action=process&json=1&page_size=30&sort_by=unique_scans_n&fields=${FIELDS}`,
+    `https://search.openfoodfacts.org/search?q=${enc}&page_size=30&fields=${FIELDS}`
+  ];
+  let list = null, lastErr = '';
+  for (const url of sources) {
+    try {
+      const r = await timedFetch(url);
+      if (!r.ok) { lastErr = 'HTTP ' + r.status; continue; }
+      const j = await r.json();
+      list = (j.products || j.hits || []).filter(okProd);
+      if (list.length) break;
+    } catch(e) { lastErr = e.name === 'AbortError' ? 'timed out' : (e.message || 'network error'); }
+  }
+  searching = false; $('srchGo').disabled = false;
+  if (list === null) return resNote(navigator.onLine === false ? 'You are offline. Type the numbers in below, or try again with a connection.' : `The food database did not answer (${esc(lastErr)}). It allows about 10 searches a minute, so wait a moment and try again.`);
+  // UK products first
+  list.sort((x,y) => (/united-kingdom/.test(y.countries_tags||'') ? 1 : 0) - (/united-kingdom/.test(x.countries_tags||'') ? 1 : 0));
+  found = list.slice(0,20);
+  if (!found.length) return resNote('No matches. Try fewer or different words, or type the numbers in below.');
+  $('results').innerHTML = found.map((x,i) => { const b = fromOFF(x);
+    return `<button type="button" data-pick="${i}">${x.image_front_small_url ? `<img src="${esc(x.image_front_small_url)}" alt="" loading="lazy">` : '<span class="ph"></span>'}
+    <span class="t"><b>${esc(prodName(x))}</b><span>per 100 g · ${Math.round(b.p)}P ${Math.round(b.c)}C ${Math.round(b.f)}F</span></span><span class="k">${fmt(b.cal)}<small>cal</small></span></button>`; }).join('');
 }
 async function lookup(code) {
   code = String(code).replace(/\D/g,''); if (!code) return;
@@ -666,7 +682,8 @@ function applyAmt() {
 }
 $('fAmt').addEventListener('input', applyAmt);
 $('amtChips').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { $('fAmt').value = b.dataset.g; applyAmt(); } });
-$('q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('q').blur(); search($('q').value); } });
+$('q').addEventListener('keydown', e => { if (e.key === 'Enter' || e.keyCode === 13) { e.preventDefault(); $('q').blur(); search($('q').value); } });
+$('srchGo').addEventListener('click', () => { $('q').blur(); search($('q').value); });
 $('results').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (b) pick(found[+b.dataset.pick]); });
 
 // ----- barcode scanner -----
