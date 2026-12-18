@@ -160,6 +160,41 @@ input{font:inherit}
 .toast.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 .toast button{color:#7FB0FF;font-weight:700;padding:6px 8px}
 .tgts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mlist{display:grid;gap:12px}
+.mrow .top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;font-size:14px}
+.mrow .top b{font-weight:600}
+.mrow .top span{color:var(--sub);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mrow .bar{height:8px}
+.mrow .bar i{background:linear-gradient(90deg,var(--c),#2DD4BF)}
+.mrow.lim .bar i{background:linear-gradient(90deg,#94A3B8,#64748B)}
+.mrow.met .bar i{background:linear-gradient(90deg,#10B981,#34D399)}
+.mrow.over .bar i{background:linear-gradient(90deg,#FBBF24,var(--f))}
+.mrow.over .top span{color:var(--f)}
+.mrow .tag{font-size:11px;color:var(--sub);font-weight:500;margin-left:4px}
+.card h2 .edit{float:right;color:var(--blue2);font-weight:600}
+.sec{font-size:13px;font-weight:700;color:var(--ink);margin:6px 0 -2px}
+.trow{display:grid;grid-template-columns:auto minmax(0,1fr) 84px 32px;gap:8px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.trow:first-child{border-top:0}
+.trow .nm{font-weight:600;font-size:14px;line-height:1.2}
+.trow .nm small{display:block;color:var(--sub);font-weight:500;font-size:12px}
+.trow .in{height:40px;font-size:16px;padding:0 8px;text-align:right}
+.trow .kind{font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:10px;height:30px;padding:0 6px;background:var(--card)}
+.trow.off .nm,.trow.off .in{opacity:.45}
+.sw{position:relative;width:46px;height:28px;border-radius:999px;background:var(--track);transition:background .2s;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s}
+.sw[aria-checked=true]{background:#10B981}
+.sw[aria-checked=true]::after{transform:translateX(18px)}
+.swrow{display:flex;justify-content:space-between;align-items:center;font-weight:600;font-size:14px}
+.rm{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:var(--sub)}
+.newt{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:8px}
+.newt .in{height:44px}
+.newt select.in{appearance:none;-webkit-appearance:none}
+.more{margin:-2px 0 12px}
+.more summary{list-style:none;cursor:pointer;font-weight:600;font-size:14px;color:var(--blue2);padding:6px 4px}
+.more summary::-webkit-details-marker{display:none}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
+.grid3 .in{padding:0 8px;text-align:center;height:44px}
+.grid3 .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -191,6 +226,8 @@ input{font:inherit}
 
     <section class="card" aria-label="Macros"><h2>Macros</h2><div class="macros" id="macros"></div></section>
 
+    <section class="card" id="microCard" aria-label="Micronutrients"><h2>Micronutrients <button class="edit" id="microEdit">Edit</button></h2><div class="mlist" id="micros"></div></section>
+
     <section class="card" aria-label="Water">
      <div class="water">
       <div class="drop"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.7s6 6.3 6 11.1a6 6 0 0 1-12 0C6 9 12 2.7 12 2.7z"/></svg></div>
@@ -204,10 +241,11 @@ input{font:inherit}
 
     <div id="diary"></div>
 
-    <details class="card backup">
-     <summary>Daily targets <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></summary>
+    <details class="card backup" id="goals">
+     <summary>Goals &amp; trackers <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></summary>
      <div class="body">
-      <p>Change these if your plan changes. They apply to every day.</p>
+      <p>Set your own daily goals. Switch a tracker off to hide it, or add your own.</p>
+      <div class="sec">Calories, water and macros</div>
       <div class="tgts">
        <div><label class="lbl" for="tg_cal">Calories</label><input class="in" id="tg_cal" type="number" inputmode="numeric"></div>
        <div><label class="lbl" for="tg_water">Water (L)</label><input class="in" id="tg_water" type="number" inputmode="decimal" step="0.1"></div>
@@ -215,8 +253,20 @@ input{font:inherit}
        <div><label class="lbl" for="tg_c">Carbs (g)</label><input class="in" id="tg_c" type="number" inputmode="numeric"></div>
        <div><label class="lbl" for="tg_f">Fat (g)</label><input class="in" id="tg_f" type="number" inputmode="numeric"></div>
       </div>
-      <button class="btn pri" id="tgSave">Save targets</button>
+      <div class="swrow"><span>Show micronutrients</span><button type="button" class="sw" id="showMicros" role="switch" aria-label="Show micronutrients"></button></div>
+      <div class="sec">Micronutrients and other trackers</div>
+      <div id="tgList"></div>
+      <div class="sec">Add a tracker</div>
+      <div class="newt">
+       <input class="in" id="nt_name" placeholder="Name, e.g. Omega-3" aria-label="Tracker name">
+       <input class="in" id="nt_unit" placeholder="Unit" aria-label="Unit" value="mg">
+       <input class="in" id="nt_target" type="number" inputmode="decimal" step="any" placeholder="Daily goal" aria-label="Daily goal">
+       <select class="in" id="nt_kind" aria-label="Goal type"><option value="min">At least</option><option value="max">At most</option></select>
+      </div>
+      <button class="btn" id="ntAdd" type="button">Add tracker</button>
+      <button class="btn pri" id="tgSave">Save goals</button>
       <div class="msg" id="tgMsg" role="status"></div>
+      <button class="btn" id="tgReset" type="button">Reset micronutrient goals to suggested</button>
      </div>
     </details>
 
@@ -253,6 +303,7 @@ input{font:inherit}
    <div><label class="lbl" for="fC">Carbs</label><input class="in" id="fC" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
    <div><label class="lbl" for="fF">Fat</label><input class="in" id="fF" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>
   </div></div>
+  <details class="more" id="fMore"><summary>Micronutrients (optional)</summary><div class="grid3" id="fMicros"></div></details>
   <p class="hint" id="fHint">Leave calories empty to work them out from the macros.</p>
   <div class="actions"><button class="btn pri" id="fSave" type="submit">Add</button><button class="btn del" id="fDel" type="button" hidden>Delete</button></div>
  </form>
@@ -262,6 +313,25 @@ input{font:inherit}
 <script>
 {
 const DEFAULT_PLAN = {cal:2250, p:170, c:260, f:59, water:3.8};
+// Suggested daily goals for an adult man aged 19-30 (US/UK reference intakes), kind: min = reach at least, max = stay under.
+const DEFAULT_NUTRIENTS = [
+  {k:'fiber',  name:'Fiber',         unit:'g',  target:30,   kind:'min', on:true},
+  {k:'sugar',  name:'Sugar',         unit:'g',  target:56,   kind:'max', on:true},
+  {k:'satfat', name:'Saturated fat', unit:'g',  target:25,   kind:'max', on:true},
+  {k:'sodium', name:'Sodium',        unit:'mg', target:2300, kind:'max', on:true},
+  {k:'potassium',name:'Potassium',   unit:'mg', target:3400, kind:'min', on:true},
+  {k:'calcium',name:'Calcium',       unit:'mg', target:1000, kind:'min', on:true},
+  {k:'iron',   name:'Iron',          unit:'mg', target:8,    kind:'min', on:true},
+  {k:'vitc',   name:'Vitamin C',     unit:'mg', target:90,   kind:'min', on:true},
+  {k:'vitd',   name:'Vitamin D',     unit:'µg', target:15,   kind:'min', on:true},
+  {k:'magnesium',name:'Magnesium',   unit:'mg', target:400,  kind:'min', on:false},
+  {k:'zinc',   name:'Zinc',          unit:'mg', target:11,   kind:'min', on:false},
+  {k:'vita',   name:'Vitamin A',     unit:'µg', target:900,  kind:'min', on:false},
+  {k:'b12',    name:'Vitamin B12',   unit:'µg', target:2.4,  kind:'min', on:false},
+  {k:'folate', name:'Folate',        unit:'µg', target:400,  kind:'min', on:false},
+  {k:'chol',   name:'Cholesterol',   unit:'mg', target:300,  kind:'max', on:false},
+];
+const cloneN = () => DEFAULT_NUTRIENTS.map(x => ({...x}));
 const KEY = 'macros-app-v1', MKEY = 'macros-app-mode';
 const pad = n => String(n).padStart(2,'0');
 const keyOf = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -275,10 +345,10 @@ const uid = () => 'i' + Date.now().toString(36) + Math.random().toString(36).sli
 
 let todayKey = keyOf(new Date());
 let view = todayKey;
-let state = {log: [], water: {}, plan: {...DEFAULT_PLAN}};
+let state = {log: [], water: {}, plan: {...DEFAULT_PLAN}, nutrients: cloneN(), showMicros: true};
 try {
   const s = JSON.parse(localStorage.getItem(KEY) || 'null');
-  if (s && Array.isArray(s.log)) state = {log: s.log, water: s.water || {}, plan: {...DEFAULT_PLAN, ...(s.plan||{})}};
+  if (s && Array.isArray(s.log)) state = {log: s.log, water: s.water || {}, plan: {...DEFAULT_PLAN, ...(s.plan||{})}, nutrients: Array.isArray(s.nutrients) ? s.nutrients : cloneN(), showMicros: s.showMicros !== false};
 } catch(e) {}
 const PLAN = () => state.plan;
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch(e) {} };
@@ -327,6 +397,9 @@ const ICON = {
 const mealOf = m => { m = String(m||'').toLowerCase(); return m.startsWith('break') ? 'breakfast' : m.startsWith('lun') ? 'lunch' : m.startsWith('din') ? 'dinner' : 'snacks'; };
 const dayItems = k => state.log.filter(x => x.date === k);
 const totals = k => dayItems(k).reduce((a,x) => (a.cal+=+x.cal||0, a.p+=+x.p||0, a.c+=+x.c||0, a.f+=+x.f||0, a), {cal:0,p:0,c:0,f:0});
+const microTotals = k => { const o = {}; for (const x of dayItems(k)) if (x.n) for (const key in x.n) o[key] = (o[key]||0) + (+x.n[key]||0); return o; };
+const nfmt = v => { v = +v||0; return v >= 100 ? fmt(v) : String(Math.round(v*10)/10); };
+const activeN = () => state.nutrients.filter(n => n.on);
 const WD = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const plus = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
 
@@ -357,6 +430,18 @@ function render() {
   $('wBar').style.width = Math.min(100, w/P.water*100) + '%';
   $('wMinus').disabled = w <= 0;
 
+  const act = activeN();
+  $('microCard').hidden = !state.showMicros || !act.length;
+  if (!$('microCard').hidden) {
+    const mt = microTotals(view);
+    $('micros').innerHTML = act.map(n => {
+      const v = mt[n.k] || 0, pct = Math.min(100, v/n.target*100), lim = n.kind === 'max';
+      const cls = lim ? (v > n.target ? ' over' : ' lim') : (v >= n.target ? ' met' : '');
+      const tail = lim ? (v > n.target ? `${nfmt(v-n.target)} over` : `limit ${nfmt(n.target)}`) : (v >= n.target ? 'goal met' : `goal ${nfmt(n.target)}`);
+      return `<div class="mrow${cls}"><div class="top"><b>${esc(n.name)}</b><span>${nfmt(v)} ${esc(n.unit)} · ${tail}</span></div><div class="bar"><i style="width:${pct}%"></i></div></div>`;
+    }).join('');
+  }
+
   const end = view > addDays(todayKey,-6) ? todayKey : addDays(view,3) > todayKey ? todayKey : addDays(view,3);
   const days = Array.from({length:7}, (_,i) => addDays(end, i-6));
   const vals = days.map(k => totals(k).cal);
@@ -384,6 +469,7 @@ function render() {
 $('prev').addEventListener('click', () => { view = addDays(view,-1); render(); });
 $('next').addEventListener('click', () => { if (view < todayKey) { view = addDays(view,1); render(); } });
 $('today').addEventListener('click', () => { view = todayKey; render(); });
+$('microEdit').addEventListener('click', () => { $('goals').open = true; $('goals').scrollIntoView({behavior:'smooth', block:'start'}); });
 $('chart').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (b) { view = b.dataset.k; render(); } });
 
 // ----- delete with undo -----
@@ -428,11 +514,22 @@ const recentFoods = () => {
   return out;
 };
 let recents = [];
-const fill = x => { $('fName').value = x.name||''; $('fServ').value = x.serving||''; $('fCal').value = x.cal ?? ''; $('fP').value = x.p ?? ''; $('fC').value = x.c ?? ''; $('fF').value = x.f ?? ''; };
+const paintMicroInputs = () => {
+  const act = activeN();
+  $('fMore').hidden = !state.showMicros || !act.length;
+  $('fMicros').innerHTML = act.map(n => `<div><label class="lbl" for="fn_${esc(n.k)}">${esc(n.name)} (${esc(n.unit)})</label><input class="in" id="fn_${esc(n.k)}" data-n="${esc(n.k)}" type="number" inputmode="decimal" min="0" step="any" placeholder="0"></div>`).join('');
+};
+const fill = x => {
+  $('fName').value = x.name||''; $('fServ').value = x.serving||''; $('fCal').value = x.cal ?? ''; $('fP').value = x.p ?? ''; $('fC').value = x.c ?? ''; $('fF').value = x.f ?? '';
+  let any = false;
+  $('fMicros').querySelectorAll('[data-n]').forEach(i => { const v = x.n && x.n[i.dataset.n]; i.value = v ?? ''; if (v) any = true; });
+  if (any) $('fMore').open = true;
+};
 function openSheet({id, meal}) {
   const x = id ? state.log.find(y => y.id === id) : null;
   editId = x ? x.id : null;
   fMeal = x ? mealOf(x.meal) : (meal || (view === todayKey ? defaultMeal() : 'breakfast'));
+  paintMicroInputs(); $('fMore').open = false;
   fill(x || {});
   $('fTitle').textContent = x ? 'Edit food' : 'Add food';
   $('fSave').textContent = x ? 'Save' : 'Add';
@@ -459,24 +556,60 @@ $('form').addEventListener('submit', e => {
   const name = $('fName').value.trim(); if (!name) { $('fName').focus(); return; }
   const item = {date: view, meal: fMeal, name, serving: $('fServ').value.trim(),
     cal: Math.round($('fCal').value === '' ? autoCal() : +$('fCal').value || 0), p: r1($('fP').value), c: r1($('fC').value), f: r1($('fF').value)};
+  const old = editId ? state.log.find(y => y.id === editId) : null, n = {...(old && old.n || {})};
+  $('fMicros').querySelectorAll('[data-n]').forEach(i => { if (i.value === '') delete n[i.dataset.n]; else n[i.dataset.n] = Math.round(+i.value*100)/100; });
+  if (Object.keys(n).length) item.n = n; else if (old) delete old.n;
   if (editId) { const x = state.log.find(y => y.id === editId); if (x) Object.assign(x, item, {date: x.date}); }
   else state.log.push({id: uid(), ...item});
   save(); closeSheet(); render();
   toast((editId ? 'Saved ' : 'Added ') + name, false);
 });
 
-// ----- targets -----
+// ----- goals & trackers -----
 const TG = ['cal','p','c','f','water'];
-const paintTargets = () => TG.forEach(k => $('tg_'+k).value = PLAN()[k]);
+let draftN = [], draftShow = true;
+const xsvg = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+const paintList = () => {
+  $('showMicros').setAttribute('aria-checked', draftShow);
+  $('tgList').innerHTML = draftN.map((n,i) => `<div class="trow${n.on?'':' off'}">
+    <button type="button" class="sw" role="switch" aria-checked="${n.on}" data-on="${i}" aria-label="Show ${esc(n.name)}"></button>
+    <div class="nm">${esc(n.name)}<small><select class="kind" data-kind="${i}" aria-label="${esc(n.name)} goal type"><option value="min"${n.kind==='min'?' selected':''}>At least</option><option value="max"${n.kind==='max'?' selected':''}>At most</option></select> ${esc(n.unit)}/day</small></div>
+    <input class="in" type="number" inputmode="decimal" step="any" min="0" value="${n.target}" data-t="${i}" aria-label="${esc(n.name)} daily goal in ${esc(n.unit)}">
+    ${n.custom ? `<button type="button" class="rm" data-rm="${i}" aria-label="Remove ${esc(n.name)}">${xsvg}</button>` : '<span></span>'}</div>`).join('');
+};
+const paintTargets = () => { TG.forEach(k => $('tg_'+k).value = PLAN()[k]); draftN = state.nutrients.map(x => ({...x})); draftShow = state.showMicros; paintList(); };
 paintTargets();
+$('goals').addEventListener('toggle', () => { if ($('goals').open) { paintTargets(); $('tgMsg').textContent = ''; } });
+$('showMicros').addEventListener('click', () => { draftShow = !draftShow; paintList(); });
+$('tgList').addEventListener('click', e => {
+  const on = e.target.closest('[data-on]'); if (on) { const n = draftN[+on.dataset.on]; n.on = !n.on; paintList(); return; }
+  const rm = e.target.closest('[data-rm]'); if (rm) { draftN.splice(+rm.dataset.rm, 1); paintList(); }
+});
+$('tgList').addEventListener('input', e => { const t = e.target.dataset.t; if (t != null) draftN[+t].target = e.target.value; });
+$('tgList').addEventListener('change', e => { const k = e.target.dataset.kind; if (k != null) draftN[+k].kind = e.target.value; });
+const tmsg = (t,c) => { $('tgMsg').textContent = t; $('tgMsg').className = 'msg ' + (c||''); };
+$('ntAdd').addEventListener('click', () => {
+  const name = $('nt_name').value.trim(), unit = $('nt_unit').value.trim() || 'mg', target = +$('nt_target').value;
+  if (!name) return tmsg('Give the tracker a name.','err');
+  if (!(target > 0)) return tmsg('Give the tracker a daily goal above 0.','err');
+  draftN.push({k: 'c_' + uid(), name, unit, target, kind: $('nt_kind').value, on: true, custom: true});
+  $('nt_name').value = ''; $('nt_target').value = ''; paintList();
+  tmsg('Added ' + name + '. Tap Save goals to keep it.','ok');
+});
+$('tgReset').addEventListener('click', () => {
+  draftN = [...cloneN(), ...draftN.filter(n => n.custom)]; paintList();
+  tmsg('Suggested goals filled in. Tap Save goals to keep them.','ok');
+});
 $('tgSave').addEventListener('click', () => {
-  const n = {}; for (const k of TG) { const v = +$('tg_'+k).value; if (!(v > 0)) { $('tgMsg').textContent = 'Every target needs a number above 0.'; $('tgMsg').className = 'msg err'; return; } n[k] = k === 'water' ? r1(v) : Math.round(v); }
-  state.plan = n; save(); render(); $('tgMsg').textContent = 'Targets saved.'; $('tgMsg').className = 'msg ok';
+  const n = {}; for (const k of TG) { const v = +$('tg_'+k).value; if (!(v > 0)) return tmsg('Calories, water and macros each need a number above 0.','err'); n[k] = k === 'water' ? r1(v) : Math.round(v); }
+  for (const x of draftN) { const v = +x.target; if (!(v > 0)) return tmsg(x.name + ' needs a goal above 0.','err'); x.target = Math.round(v*100)/100; }
+  state.plan = n; state.nutrients = draftN.map(x => ({...x})); state.showMicros = draftShow;
+  save(); render(); tmsg('Goals saved.','ok');
 });
 
 // ----- backup -----
 const msg = (t,c) => { $('msg').textContent = t; $('msg').className = 'msg ' + (c||''); };
-const code = () => btoa(unescape(encodeURIComponent(JSON.stringify({log:state.log.map(({id,...x})=>x), water:state.water, plan:state.plan}))));
+const code = () => btoa(unescape(encodeURIComponent(JSON.stringify({log:state.log.map(({id,...x})=>x), water:state.water, plan:state.plan, nutrients:state.nutrients, showMicros:state.showMicros}))));
 $('copy').addEventListener('click', async () => {
   const c = code();
   try { await navigator.clipboard.writeText(c); msg('Save code copied. Paste it into Notes to keep it safe.','ok'); }
@@ -487,7 +620,7 @@ $('restore').addEventListener('click', () => {
     const o = JSON.parse(decodeURIComponent(escape(atob($('restoreText').value.trim()))));
     if (!Array.isArray(o.log)) throw 0;
     if (state.log.length && !confirm('Replace the ' + state.log.length + ' items on this phone with the ' + o.log.length + ' items in the code?')) return;
-    state = {log: o.log.map(x => ({...x, id: uid()})), water: o.water && typeof o.water === 'object' ? o.water : {}, plan: {...DEFAULT_PLAN, ...(o.plan||state.plan)}};
+    state = {log: o.log.map(x => ({...x, id: uid()})), water: o.water && typeof o.water === 'object' ? o.water : {}, plan: {...DEFAULT_PLAN, ...(o.plan||state.plan)}, nutrients: Array.isArray(o.nutrients) ? o.nutrients : state.nutrients, showMicros: o.showMicros !== undefined ? o.showMicros !== false : state.showMicros};
     save(); paintTargets(); $('restoreText').value = ''; render(); msg('Restored ' + state.log.length + ' items.','ok');
   } catch(e) { msg('That code did not work. Check it was copied in full.','err'); }
 });
