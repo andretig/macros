@@ -331,7 +331,7 @@ input{font:inherit}
   <div id="recentWrap"><span class="lbl">Recent</span><div class="chips" id="recent"></div></div>
   <div class="fld"><label class="lbl" for="fName">Food</label><input class="in" id="fName" required placeholder="e.g. Chicken breast" enterkeyhint="next"></div>
   <div class="fld"><label class="lbl" for="fServ">Serving</label><input class="in" id="fServ" placeholder="e.g. 200 g" enterkeyhint="next"></div>
-  <div class="fld" id="amtWrap" hidden><label class="lbl" for="fAmt">Amount eaten (g or ml)</label><div class="amt"><input class="in" id="fAmt" type="number" inputmode="decimal" min="0" step="any"><div class="chips" id="amtChips"></div></div></div>
+  <div class="fld" id="amtWrap" hidden><label class="lbl" for="fAmt">Amount eaten (g or ml)</label><div class="amt"><input class="in" id="fAmt" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="e.g. 50 x 2" aria-describedby="amtHint"><div class="chips" id="amtChips"></div></div><p class="hint" id="amtHint" style="margin:6px 4px 0">You can type sums: 50 x 2, 400 / 4, 30 + 15</p></div>
   <p class="src" id="srcNote" hidden>Nutrition from Open Food Facts. Check it against the packet if something looks off.</p>
   <div class="fld"><span class="lbl">Meal</span><div class="mseg" id="fMeal"></div></div>
   <div class="fld"><div class="grid4">
@@ -774,14 +774,28 @@ function paintAmt() {
   $('amtChips').innerHTML = ch.map(([g,l]) => `<button type="button" class="chip" data-g="${g}"><b>${esc(l)}</b></button>`).join('');
 }
 function applyAmt() {
-  const a = +$('fAmt').value; if (!base || !(a > 0)) return;
+  const a = amt(); if (!base || !(a > 0)) return;
   const k = a/100, r = v => Math.round(v*k*10)/10;
   $('fCal').value = Math.round(base.cal*k); $('fP').value = r(base.p); $('fC').value = r(base.c); $('fF').value = r(base.f);
   $('fMicros').querySelectorAll('[data-n]').forEach(i => { const v = base.n[i.dataset.n]; i.value = v == null ? '' : Math.round(v*k*100)/100; });
   $('fServ').value = (base.serving && Math.abs(a - base.serving.g) < 1e-6) ? base.serving.label : `${fmt(a)} g`;
   updHint();
 }
+// Amount field accepts simple sums: x * × multiply, / ÷ divide, + - add/subtract.
+function calc(str) {
+  const t = String(str).toLowerCase().replace(/,/g, '.').replace(/\s+/g, '').replace(/[x×*]/g, '*').replace(/÷/g, '/').replace(/(g|ml)$/, '');
+  if (!t || !/^[0-9.*/+-]+$/.test(t)) return NaN;
+  const parts = t.match(/[0-9]*\.?[0-9]+|[*/+-]/g); if (!parts || parts.join('') !== t) return NaN;
+  let i = 0;
+  const numTok = () => { const v = parseFloat(parts[i++]); return isNaN(v) ? NaN : v; };
+  const term = () => { let v = numTok(); while (parts[i] === '*' || parts[i] === '/') { const op = parts[i++], r = numTok(); v = op === '*' ? v * r : v / r; } return v; };
+  let v = term(); while (parts[i] === '+' || parts[i] === '-') { const op = parts[i++], r = term(); v = op === '+' ? v + r : v - r; }
+  return i === parts.length && isFinite(v) ? Math.round(v * 100) / 100 : NaN;
+}
+const amt = () => calc($('fAmt').value);
 $('fAmt').addEventListener('input', applyAmt);
+$('fAmt').addEventListener('blur', () => { const v = amt(); if (v > 0 && String(v) !== $('fAmt').value.trim()) $('fAmt').value = v; });
+$('fAmt').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('fAmt').blur(); } });
 $('amtChips').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { $('fAmt').value = b.dataset.g; applyAmt(); } });
 $('q').addEventListener('keydown', e => { if (e.key === 'Enter' || e.keyCode === 13) { e.preventDefault(); $('q').blur(); search($('q').value); } });
 $('srchGo').addEventListener('click', () => { $('q').blur(); search($('q').value); });
@@ -825,7 +839,7 @@ $('form').addEventListener('submit', e => {
   const old = editId ? state.log.find(y => y.id === editId) : null, n = {...(old && old.n || {})};
   $('fMicros').querySelectorAll('[data-n]').forEach(i => { if (i.value === '') delete n[i.dataset.n]; else n[i.dataset.n] = Math.round(+i.value*100)/100; });
   if (Object.keys(n).length) item.n = n; else if (old) delete old.n;
-  if (base && +$('fAmt').value > 0) { item.per100 = base; item.grams = +$('fAmt').value; } else if (old) { delete old.per100; delete old.grams; }
+  if (base && amt() > 0) { item.per100 = base; item.grams = amt(); } else if (old) { delete old.per100; delete old.grams; }
   if (editId) { const x = state.log.find(y => y.id === editId); if (x) Object.assign(x, item, {date: x.date}); }
   else state.log.push({id: uid(), ...item});
   save(); closeSheet(); render();

@@ -1,5 +1,5 @@
 // Bump VERSION when files change so phones pick up the new copy.
-const VERSION = 'macros-v7';
+const VERSION = 'macros-v8';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png', './zxing.min.js'];
 
 self.addEventListener('install', e => {
