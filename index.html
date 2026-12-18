@@ -195,7 +195,7 @@ input{font:inherit}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:6px}
 .grid3 .in{padding:0 8px;text-align:center;height:44px}
 .grid3 .lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.srch{display:grid;grid-template-columns:minmax(0,1fr) 48px 48px;gap:8px;margin-bottom:10px}
+.srch{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:8px;margin-bottom:10px}
 .srch .in{padding-left:40px;background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%239096A3' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 13px center}
 .scanb{height:48px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff}
 .res{display:grid;gap:0;margin:0 0 12px;border-radius:16px;background:var(--card);border:1px solid var(--line);overflow:hidden}
@@ -214,40 +214,6 @@ input{font:inherit}
 .amt .in{width:110px;flex:none;text-align:center}
 .amt .chips{margin:0;padding:0;flex:1}
 .src{font-size:12px;color:var(--sub);margin:-6px 4px 12px}
-#aiSheet{z-index:45}
-.aiphoto{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:14px;border:1.5px dashed var(--line);background:var(--card);font-weight:600;color:var(--blue2);cursor:pointer;margin-bottom:10px}
-.thumbs{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-.thumbs:empty{display:none}
-.thumbs div{position:relative;width:86px;height:86px;border-radius:14px;overflow:hidden;background:var(--track)}
-.thumbs img{width:100%;height:100%;object-fit:cover}
-.thumbs button{position:absolute;top:4px;right:4px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;display:grid;place-items:center}
-.aiin{width:100%;min-height:70px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 12px;font-family:inherit;font-size:16px;line-height:1.4;resize:vertical;margin-bottom:12px}
-.aistat{font-size:14px;color:var(--sub);margin:4px 2px 12px;min-height:0}
-.aistat:empty{display:none}
-.aistat.err{color:var(--warn)}
-.spin{display:inline-block;width:14px;height:14px;border:2px solid var(--track);border-top-color:var(--blue2);border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}
-@keyframes sp{to{transform:rotate(360deg)}}
-.qbox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
-.qbox h4{margin:0 0 4px;font-size:15px}
-.qbox .why{font-size:12px;color:var(--sub);margin:0 0 10px}
-.q{margin-bottom:12px}
-.q p{margin:0 0 8px;font-weight:600;font-size:14px}
-.opts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
-.opts button{padding:8px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:13px;font-weight:600}
-.opts button.on{background:linear-gradient(135deg,var(--blue),var(--blue2));color:#fff;border-color:transparent}
-.q .in{height:42px;font-size:15px}
-.est{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:6px 14px 12px;margin-bottom:12px}
-.est .row{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
-.est .row:first-child{border-top:0}
-.est input[type=checkbox]{width:22px;height:22px;accent-color:#2563EB;flex:none}
-.est .nm{flex:1;min-width:0}
-.est .nm b{display:block;font-size:14px}
-.est .nm span{font-size:12px;color:var(--sub);font-variant-numeric:tabular-nums}
-.est .k{font-weight:700;font-variant-numeric:tabular-nums}
-.est .tot{display:flex;justify-content:space-between;font-weight:700;padding-top:10px;border-top:1px solid var(--line)}
-.est .tot span{color:var(--sub);font-weight:600;font-size:13px}
-.est ul{margin:8px 0 0;padding-left:18px;color:var(--sub);font-size:12px}
-.linkb{color:var(--blue2);font-weight:600;font-size:14px;padding:8px;text-align:center}
 .scan{position:fixed;inset:0;z-index:60;background:#000;display:none;flex-direction:column}
 .scan.open{display:flex}
 .scan video{flex:1;width:100%;height:100%;object-fit:cover}
@@ -332,18 +298,6 @@ input{font:inherit}
      </div>
     </details>
 
-    <details class="card backup" id="aiCard">
-     <summary>AI photo logging <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></summary>
-     <div class="body">
-      <p>Photo logging sends your meal photos and caption to Claude (claude-opus-5-5) using your own Claude API key. Each photo costs roughly 2 to 5p of API credit, plus a little more for each follow-up question. The key is stored only on this phone and is not part of your save code.</p>
-      <input class="in" id="aiKey2" type="password" autocomplete="off" placeholder="sk-ant-..." aria-label="Claude API key">
-      <button class="btn pri" id="aiKeySave2" type="button">Save key</button>
-      <button class="btn" id="aiKeyDel" type="button">Remove key</button>
-      <a class="linkb" href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Get a key from the Claude Console</a>
-      <div class="msg" id="aiKeyMsg" role="status"></div>
-     </div>
-    </details>
-
     <details class="card backup">
      <summary>Backup &amp; Restore <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 9 6 6 6-6"/></svg></summary>
      <div class="body">
@@ -368,7 +322,7 @@ input{font:inherit}
   <div class="grab"></div>
   <div class="ptop"><h3 id="fTitle">Add food</h3><button type="button" class="icon-btn" id="fClose" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
   <div id="findWrap">
-   <div class="srch" id="srchForm" role="search"><input class="in" id="q" type="search" placeholder="Search foods, e.g. Greek yogurt" enterkeyhint="search" aria-label="Search foods"><button type="button" class="scanb" id="aiBtn" aria-label="Log a meal from a photo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg></button><button type="button" class="scanb" id="scanBtn" aria-label="Scan a barcode"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10.5 8v8M14 8v8M17 8v8"/></svg></button></div>
+   <div class="srch" id="srchForm" role="search"><input class="in" id="q" type="search" placeholder="Search foods, e.g. Greek yogurt" enterkeyhint="search" aria-label="Search foods"><button type="button" class="scanb" id="scanBtn" aria-label="Scan a barcode"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2M7 8v8M10.5 8v8M14 8v8M17 8v8"/></svg></button></div>
    <div class="res" id="results"></div>
   </div>
   <div id="recentWrap"><span class="lbl">Recent</span><div class="chips" id="recent"></div></div>
@@ -387,29 +341,6 @@ input{font:inherit}
   <p class="hint" id="fHint">Leave calories empty to work them out from the macros.</p>
   <div class="actions"><button class="btn pri" id="fSave" type="submit">Add</button><button class="btn del" id="fDel" type="button" hidden>Delete</button></div>
  </form>
-</div>
-<div class="sheet" id="aiSheet" aria-hidden="true">
- <div class="panel" role="dialog" aria-modal="true" aria-labelledby="aiTitle">
-  <div class="grab"></div>
-  <div class="ptop"><h3 id="aiTitle">Log from a photo</h3><button type="button" class="icon-btn" id="aiClose" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
-  <div id="aiNoKey" hidden>
-   <p class="hint" style="margin:0 4px 12px">Photo logging uses Claude with your own Claude API key. Each photo costs a few pence of API credit. Get a key at console.anthropic.com, then paste it here. It is stored only on this phone.</p>
-   <div class="fld"><input class="in" id="aiKey1" type="password" autocomplete="off" placeholder="sk-ant-..." aria-label="Claude API key"></div>
-   <div class="actions"><button class="btn pri" id="aiKeySave1" type="button">Save key</button><a class="linkb" href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">Get a key from the Claude Console</a></div>
-  </div>
-  <div id="aiMain">
-   <label class="aiphoto" for="aiFile"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8a2 2 0 0 1 2-2h2l1.5-2h7L17 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg><span id="aiPickLabel">Take or choose a photo</span></label>
-   <input id="aiFile" type="file" accept="image/*" multiple hidden>
-   <div class="thumbs" id="aiThumbs"></div>
-   <label class="lbl" for="aiCap">Caption (optional)</label>
-   <textarea class="aiin" id="aiCap" placeholder="Anything the photo can't show, e.g. cooked in 1 tbsp olive oil, ate about half, 330 ml Coke Zero"></textarea>
-   <div class="fld"><span class="lbl">Meal</span><div class="mseg" id="aMeal"></div></div>
-   <div class="aistat" id="aiStat" role="status"></div>
-   <div id="aiQs"></div>
-   <div id="aiEst"></div>
-   <div class="actions" id="aiActs"></div>
-  </div>
- </div>
 </div>
 <div class="scan" id="scan" role="dialog" aria-modal="true" aria-label="Barcode scanner">
  <video id="video" playsinline muted></video><div class="frame"></div>
@@ -737,162 +668,6 @@ $('fAmt').addEventListener('input', applyAmt);
 $('amtChips').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { $('fAmt').value = b.dataset.g; applyAmt(); } });
 $('q').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('q').blur(); search($('q').value); } });
 $('results').addEventListener('click', e => { const b = e.target.closest('[data-pick]'); if (b) pick(found[+b.dataset.pick]); });
-
-// ----- AI photo logging (Claude) -----
-const AKEY = 'macros-ai-key';
-const getKey = () => { try { return localStorage.getItem(AKEY) || ''; } catch(e) { return ''; } };
-const setKey = k => { try { k ? localStorage.setItem(AKEY, k) : localStorage.removeItem(AKEY); } catch(e) {} };
-const loadAI = () => window.MacroAI ? Promise.resolve() : new Promise((ok, bad) => { const t = document.createElement('script'); t.src = 'ai.js'; t.onload = ok; t.onerror = () => bad(new Error('Could not load the AI module. Open the app once with internet.')); document.head.appendChild(t); });
-let ai = null; // {photos:[{b64,url}], convo:[], est, answers:{}, rounds, busy, meal}
-const MAX_UNSURE = 150;
-
-function nutrientSchema() {
-  const props = {};
-  for (const n of state.nutrients) props[n.k] = {type: 'number', description: `${n.name} in ${n.unit}`};
-  return {type: 'object', additionalProperties: false, required: Object.keys(props), properties: props};
-}
-function aiSchema() {
-  return {type: 'object', additionalProperties: false, required: ['items','total_cal','uncertainty_cal','questions','assumptions','message'], properties: {
-    items: {type: 'array', items: {type: 'object', additionalProperties: false, required: ['name','serving','grams','cal','p','c','f','n'], properties: {
-      name: {type: 'string'}, serving: {type: 'string', description: 'Human-readable portion, e.g. "1 cup (180 g)"'}, grams: {type: 'number', description: 'Estimated weight eaten in grams (ml for drinks)'},
-      cal: {type: 'number'}, p: {type: 'number', description: 'protein g'}, c: {type: 'number', description: 'carbohydrate g'}, f: {type: 'number', description: 'fat g'}, n: nutrientSchema()}}},
-    total_cal: {type: 'number'},
-    uncertainty_cal: {type: 'number', description: 'Realistic plus-or-minus range on total_cal in kcal'},
-    questions: {type: 'array', items: {type: 'object', additionalProperties: false, required: ['id','question','options'], properties: {id: {type: 'string'}, question: {type: 'string'}, options: {type: 'array', items: {type: 'string'}}}}},
-    assumptions: {type: 'array', items: {type: 'string'}},
-    message: {type: 'string', description: 'One short sentence for the user, e.g. what you could not see'}
-  }};
-}
-function aiSystem() {
-  const list = state.nutrients.map(n => `${n.name} (${n.unit})`).join(', ');
-  return `You estimate nutrition for a personal food diary app from meal photos and an optional caption.
-- Identify each distinct food and drink that was eaten. For each, estimate the amount eaten in grams (ml for drinks), calories, protein, carbs and fat in grams, and these nutrients in the stated units: ${list}. Use 0 when an amount is negligible, and your best typical-value estimate otherwise.
-- Include likely hidden calories (cooking oil, butter, sauces, dressings, sugar in drinks) as their own items or within the item, and list each assumption you made.
-- The caption is the person's own words: when it conflicts with the photo, trust the caption.
-- Set uncertainty_cal to the realistic plus-or-minus range on the meal's total calories, given what you can see and what you were told.
-- If uncertainty_cal is more than ${MAX_UNSURE}, ask one to three short questions, the ones that would shrink that range the most (portion size or weight, cooking fat, sauce, drink type, how much was eaten). Give each question two to four short answer options. If uncertainty_cal is ${MAX_UNSURE} or less, questions must be empty.
-- When the person answers, update every number. Never repeat a question that was already answered. Only ask again if the range is still above ${MAX_UNSURE} and a new question would clearly help.
-- If the photo shows no food, return no items and say so in message.`;
-}
-const resizePhoto = file => new Promise((ok, bad) => {
-  const url = URL.createObjectURL(file), img = new Image();
-  img.onload = () => {
-    const m = 1568, sc = Math.min(1, m / Math.max(img.naturalWidth, img.naturalHeight));
-    const cv = document.createElement('canvas'); cv.width = Math.round(img.naturalWidth*sc); cv.height = Math.round(img.naturalHeight*sc);
-    cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
-    const data = cv.toDataURL('image/jpeg', 0.85); URL.revokeObjectURL(url);
-    ok({url: data, b64: data.split(',')[1]});
-  };
-  img.onerror = () => { URL.revokeObjectURL(url); bad(new Error('That photo could not be read.')); };
-  img.src = url;
-});
-const aiStat = (html, err) => { $('aiStat').innerHTML = html; $('aiStat').className = 'aistat' + (err ? ' err' : ''); };
-const paintAMeal = () => { $('aMeal').innerHTML = MEALS.map(m => `<button type="button" data-m="${m}" class="${m===ai.meal?'on':''}">${ICON[m][0]}</button>`).join(''); };
-$('aMeal').addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b && ai) { ai.meal = b.dataset.m; paintAMeal(); } });
-function paintAI() {
-  const hasKey = !!getKey();
-  $('aiNoKey').hidden = hasKey; $('aiMain').hidden = !hasKey;
-  if (!hasKey) return;
-  $('aiThumbs').innerHTML = ai.photos.map((ph,i) => `<div><img src="${ph.url}" alt="Meal photo ${i+1}"><button type="button" data-rmp="${i}" aria-label="Remove photo">${xsvg}</button></div>`).join('');
-  $('aiPickLabel').textContent = ai.photos.length ? 'Add another photo' : 'Take or choose a photo';
-  paintAMeal();
-  const e = ai.est, acts = [];
-  // questions
-  if (e && e.questions && e.questions.length && !ai.busy) {
-    $('aiQs').innerHTML = `<div class="qbox"><h4>A few quick questions</h4><p class="why">The estimate could be off by about ±${fmt(e.uncertainty_cal)} cal. These answers will narrow it down.</p>` +
-      e.questions.map((q,qi) => `<div class="q"><p>${esc(q.question)}</p><div class="opts">${q.options.map((o,oi) => `<button type="button" data-q="${qi}" data-o="${oi}" class="${ai.answers[qi]===o?'on':''}">${esc(o)}</button>`).join('')}</div>
-        <input class="in" data-qt="${qi}" placeholder="Or type your answer" value="${esc(ai.typed[qi]||'')}"></div>`).join('') + `</div>`;
-  } else $('aiQs').innerHTML = '';
-  // estimate
-  if (e && e.items && e.items.length) {
-    const sel = e.items.filter((_,i) => ai.keep[i] !== false);
-    const tot = sel.reduce((a,x) => (a.cal += +x.cal||0, a.p += +x.p||0, a.c += +x.c||0, a.f += +x.f||0, a), {cal:0,p:0,c:0,f:0});
-    $('aiEst').innerHTML = `<div class="est">${e.items.map((x,i) => `<label class="row"><input type="checkbox" data-keep="${i}" ${ai.keep[i]!==false?'checked':''}><span class="nm"><b>${esc(x.name)}</b><span>${esc(x.serving)} · ${Math.round(x.p)}P ${Math.round(x.c)}C ${Math.round(x.f)}F</span></span><span class="k">${fmt(x.cal)}</span></label>`).join('')}
-      <div class="tot">Total<span>${fmt(tot.cal)} cal${e.uncertainty_cal ? ` · ±${fmt(e.uncertainty_cal)}` : ''}</span></div>
-      ${e.assumptions && e.assumptions.length ? `<ul>${e.assumptions.map(a => `<li>${esc(a)}</li>`).join('')}</ul>` : ''}</div>`;
-  } else $('aiEst').innerHTML = '';
-  if (!ai.busy) {
-    if (!e) acts.push(`<button class="btn pri" type="button" id="aiGo" ${ai.photos.length || $('aiCap').value.trim() ? '' : 'disabled'}>Estimate nutrition</button>`);
-    else {
-      if (e.questions && e.questions.length) acts.push(`<button class="btn pri" type="button" id="aiAnswer">Update estimate</button>`);
-      if (e.items && e.items.length) acts.push(`<button class="btn${e.questions && e.questions.length ? '' : ' pri'}" type="button" id="aiAdd">Add ${e.items.filter((_,i)=>ai.keep[i]!==false).length} item(s) to ${ICON[ai.meal][0]}</button>`);
-      acts.push(`<button class="btn" type="button" id="aiRedo">Start over</button>`);
-    }
-  }
-  $('aiActs').innerHTML = acts.join('');
-}
-function openAI() {
-  ai = {photos: [], convo: [], est: null, answers: {}, typed: {}, keep: {}, rounds: 0, busy: false, meal: fMeal};
-  $('aiCap').value = ''; aiStat(''); $('aiKey1').value = '';
-  paintAI();
-  $('aiSheet').classList.add('open'); $('aiSheet').setAttribute('aria-hidden','false');
-}
-const closeAI = () => { $('aiSheet').classList.remove('open'); $('aiSheet').setAttribute('aria-hidden','true'); };
-$('aiBtn').addEventListener('click', openAI);
-$('aiClose').addEventListener('click', closeAI);
-$('aiSheet').addEventListener('click', e => { if (e.target === $('aiSheet')) closeAI(); });
-$('aiFile').addEventListener('change', async e => {
-  const files = [...e.target.files].slice(0, 4 - ai.photos.length); e.target.value = '';
-  for (const f of files) { try { ai.photos.push(await resizePhoto(f)); } catch(err) { aiStat(esc(err.message), true); } }
-  paintAI();
-});
-$('aiCap').addEventListener('input', () => { if (!ai.est && !ai.busy) paintAI(); });
-$('aiThumbs').addEventListener('click', e => { const b = e.target.closest('[data-rmp]'); if (b) { ai.photos.splice(+b.dataset.rmp, 1); paintAI(); } });
-$('aiQs').addEventListener('click', e => { const b = e.target.closest('[data-q]'); if (!b) return; const q = +b.dataset.q, o = ai.est.questions[q].options[+b.dataset.o]; ai.answers[q] = ai.answers[q] === o ? undefined : o; paintAI(); });
-$('aiQs').addEventListener('input', e => { const q = e.target.dataset.qt; if (q != null) ai.typed[q] = e.target.value; });
-$('aiEst').addEventListener('change', e => { const k = e.target.dataset.keep; if (k != null) { ai.keep[k] = e.target.checked; paintAI(); } });
-
-async function runAI(userContent) {
-  ai.busy = true; ai.convo.push({role: 'user', content: userContent});
-  aiStat('<span class="spin"></span>Looking at your meal…'); paintAI();
-  try {
-    await loadAI();
-    const res = await window.MacroAI.ask({apiKey: getKey(), system: aiSystem(), messages: ai.convo, schema: aiSchema()});
-    if (res.stop_reason === 'refusal') throw new Error('Claude could not help with this photo. Try another photo or add a caption.');
-    if (res.stop_reason === 'max_tokens') throw new Error('The answer was cut off. Try again.');
-    const txt = res.content.filter(b => b.type === 'text').map(b => b.text).join('');
-    const est = JSON.parse(txt);
-    ai.convo.push({role: 'assistant', content: res.content});
-    ai.est = est; ai.answers = {}; ai.typed = {}; ai.keep = {}; ai.rounds++;
-    if (!est.items.length) aiStat(esc(est.message || 'No food found in the photo.'), true);
-    else aiStat(est.questions.length ? '' : `Estimate ready${est.uncertainty_cal ? `, within about ±${fmt(est.uncertainty_cal)} cal` : ''}. Untick anything you didn't eat.`);
-  } catch(err) {
-    ai.convo.pop();
-    aiStat(esc(window.MacroAI ? window.MacroAI.explain(err) : err.message), true);
-  }
-  ai.busy = false; paintAI();
-}
-$('aiActs').addEventListener('click', e => {
-  const id = e.target.id;
-  if (id === 'aiGo') {
-    const cap = $('aiCap').value.trim();
-    runAI([...ai.photos.map(ph => ({type: 'image', source: {type: 'base64', media_type: 'image/jpeg', data: ph.b64}})),
-           {type: 'text', text: cap ? `Caption from the person: ${cap}` : 'No caption was given.'}]);
-  } else if (id === 'aiAnswer') {
-    const lines = ai.est.questions.map((q,i) => { const a = (ai.typed[i]||'').trim() || ai.answers[i]; return `- ${q.question} ${a ? 'Answer: ' + a : 'No answer, use your best guess.'}`; });
-    const cap = $('aiCap').value.trim();
-    runAI(`My answers:\n${lines.join('\n')}${cap ? `\nCaption (may be updated): ${cap}` : ''}`);
-  } else if (id === 'aiAdd') {
-    const items = ai.est.items.filter((_,i) => ai.keep[i] !== false);
-    for (const x of items) {
-      const it = {id: uid(), date: view, meal: ai.meal, name: x.name, serving: x.serving, cal: Math.round(+x.cal||0), p: r1(x.p), c: r1(x.c), f: r1(x.f), ai: true};
-      const n = {}; for (const k in (x.n||{})) if (+x.n[k] > 0) n[k] = Math.round(+x.n[k]*100)/100; if (Object.keys(n).length) it.n = n;
-      if (+x.grams > 0) { const k = 100 / +x.grams; it.grams = +x.grams; it.per100 = {cal: it.cal*k, p: it.p*k, c: it.c*k, f: it.f*k, n: Object.fromEntries(Object.entries(n).map(([a,v]) => [a, v*k])), serving: null}; }
-      state.log.push(it);
-    }
-    save(); closeAI(); closeSheet(); render();
-    toast(`Added ${items.length} item${items.length === 1 ? '' : 's'} from your photo`, false);
-  } else if (id === 'aiRedo') { ai.convo = []; ai.est = null; ai.answers = {}; ai.typed = {}; ai.keep = {}; aiStat(''); paintAI(); }
-});
-const saveKey = (inp, msgEl) => {
-  const k = $(inp).value.trim();
-  if (!/^sk-ant-/.test(k)) { if (msgEl) { $(msgEl).textContent = 'That does not look like a Claude API key (it starts with sk-ant-).'; $(msgEl).className = 'msg err'; } else aiStat('That does not look like a Claude API key (it starts with sk-ant-).', true); return false; }
-  setKey(k); $(inp).value = ''; return true;
-};
-$('aiKeySave1').addEventListener('click', () => { if (saveKey('aiKey1')) { aiStat(''); paintAI(); } });
-$('aiKeySave2').addEventListener('click', () => { if (saveKey('aiKey2', 'aiKeyMsg')) { $('aiKeyMsg').textContent = 'Key saved on this phone.'; $('aiKeyMsg').className = 'msg ok'; } });
-$('aiKeyDel').addEventListener('click', () => { setKey(''); $('aiKeyMsg').textContent = 'Key removed.'; $('aiKeyMsg').className = 'msg ok'; });
-$('aiCard').addEventListener('toggle', () => { if ($('aiCard').open) { $('aiKey2').placeholder = getKey() ? 'Key saved: ' + getKey().slice(0, 10) + '…' : 'sk-ant-...'; $('aiKeyMsg').textContent = ''; } });
 
 // ----- barcode scanner -----
 let reader = null;
